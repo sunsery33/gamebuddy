@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}店内陪玩师 | GameBuddy{% endblock %}
+
+{% block page_sidebar %}
+<div class="sidebar-block">
+    <div class="sidebar-group">
+        <div class="sidebar-title">商家后台</div>
+        <a class="sidebar-link" href="{{ url_for('merchant_home') }}">经营总览</a>
+        <a class="sidebar-link" href="{{ url_for('merchant_store') }}">店铺资料</a>
+        <a class="sidebar-link is-active" href="{{ url_for('merchant_talents') }}">店内陪玩师</a>
+        {% if store %}
+            <a class="sidebar-link" href="{{ url_for('store_detail', store_slug=store.slug) }}">公开店铺页</a>
+        {% endif %}
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-title">运营提醒</div>
+        <div class="list">
+            <div class="list-item">
+                <strong>风格标签越清楚越好</strong>
+                <p>玩家通常会根据“甜妹、枪男、教学、情侣档”等标签直接筛人。</p>
+            </div>
+            <div class="list-item">
+                <strong>图片能提升信任感</strong>
+                <p>头像和封面会让店铺页看起来更完整，也更容易被点进来。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="split">
+    <section class="surface">
+        <div class="section-title">
+            <h2>{{ '编辑陪玩师资料' if editing_user else '新增陪玩师' }}</h2>
+            <span class="muted">{{ store.name }} · 当前已入驻 {{ boosters|length }} 位陪玩师</span>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            {% if editing_user %}
+                <input type="hidden" name="original_username" value="{{ editing_user.username }}">
+            {% endif %}
+            <div class="form-grid two">
+                <div>
+                    <label for="username">用户名 / 展示名</label>
+                    <input id="username" name="username" value="{{ editing_user.username if editing_user else '' }}" placeholder="例如：Miya软辅" {% if editing_user %}readonly{% endif %} required>
+                </div>
+                <div>
+                    <label for="password">{{ '重置密码（可留空）' if editing_user else '登录密码' }}</label>
+                    <input id="password" type="password" name="password" placeholder="{{ '留空则不修改密码' if editing_user else '为店内陪玩师设置初始密码' }}">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="games">服务游戏</label>
+                    <input id="games" name="games" value="{{ editing_profile.games if editing_user else '' }}" placeholder="例如：英雄联盟 / 金铲铲之战">
+                </div>
+                <div>
+                    <label for="rank">段位 / 主打方向</label>
+                    <input id="rank" name="rank" value="{{ editing_profile.rank if editing_user else '' }}" placeholder="例如：峡谷之巅大师 / 教学辅助">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="price">参考价格</label>
+                    <input id="price" name="price" value="{{ editing_profile.price if editing_user else '' }}" placeholder="例如：88">
+                </div>
+                <div>
+                    <label for="available_time">在线时间</label>
+                    <input id="available_time" name="available_time" value="{{ editing_profile.available_time if editing_user else '' }}" placeholder="例如：每天 19:00 - 02:00">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="badge">身份标签</label>
+                    <input id="badge" name="badge" value="{{ editing_profile.badge if editing_user else '' }}" placeholder="例如：店铺签约陪玩师 / 主播同款">
+                </div>
+                <div>
+                    <label for="response_time">响应速度</label>
+                    <input id="response_time" name="response_time" value="{{ editing_profile.response_time if editing_user else '' }}" placeholder="例如：3 分钟内">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="status_text">当前状态</label>
+                    <input id="status_text" name="status_text" value="{{ editing_profile.status_text if editing_user else '' }}" placeholder="例如：今晚可接单 / 正在排班">
+                </div>
+                <div>
+                    <label for="cover_theme">视觉主题</label>
+                    <select id="cover_theme" name="cover_theme">
+                        {% for theme_value, theme_label in theme_options %}
+                            <option value="{{ theme_value }}" {% if editing_profile.cover_theme == theme_value or (not editing_user and store.theme == theme_value) %}selected{% endif %}>{{ theme_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="play_style">风格介绍</label>
+                <input id="play_style" name="play_style" value="{{ editing_profile.play_style if editing_user else '' }}" placeholder="例如：温柔沟通 / 教学复盘 / 娱乐陪伴">
+            </div>
+            <div>
+                <label for="persona_tags">标签</label>
+                <input id="persona_tags" name="persona_tags" value="{{ editing_profile.persona_tags if editing_user else '' }}" placeholder="例如：甜妹,教学,双排,稳定上分">
+            </div>
+            <div>
+                <label for="intro">个人简介</label>
+                <textarea id="intro" name="intro" rows="5" placeholder="介绍适合什么用户、擅长什么局、服务时的沟通风格">{{ editing_profile.intro if editing_user else '' }}</textarea>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="avatar">头像</label>
+                    <input id="avatar" type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp,.gif">
+                </div>
+                <div>
+                    <label for="cover">封面</label>
+                    <input id="cover" type="file" name="cover" accept=".png,.jpg,.jpeg,.webp,.gif">
+                </div>
+            </div>
+            <div class="button-row">
+                <button type="submit">{{ '保存资料' if editing_user else '创建陪玩师' }}</button>
+                {% if editing_user %}
+                    <a class="button-link secondary" href="{{ url_for('merchant_talents') }}">新建另一位</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="surface">
+        <div class="section-title">
+            <h2>店内阵容</h2>
+            <span class="muted">点击“编辑资料”可以回填到左侧表单</span>
+        </div>
+        {% if boosters %}
+            <div class="list">
+                {% for booster in boosters %}
+                    <div class="list-item">
+                        <div class="list-item-header">
+                            <div class="avatar-row">
+                                {% if booster.profile.avatar_url %}
+                                    <img class="avatar-photo" src="{{ booster.profile.avatar_url }}" alt="{{ booster.username }}">
+                                {% else %}
+                                    <div class="avatar-badge">{{ booster.avatar_text }}</div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ booster.username }}</strong>
+                                    <p>{{ booster.profile.rank or '段位待补充' }}</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-soft-warning">¥{{ booster.profile.price or '--' }}</span>
+                        </div>
+                        <div class="market-meta">
+                            <span class="chip is-active">评分 {{ booster.stats.avg_rating or '新' }}</span>
+                            <span class="chip">完成 {{ booster.stats.completed_orders }} 单</span>
+                            <span class="chip">{{ booster.profile.response_time or '响应待补充' }}</span>
+                        </div>
+                        <p>{{ booster.profile.play_style or booster.profile.intro or '完善资料后会显示更完整的陪玩风格。' }}</p>
+                        <div class="market-foot">
+                            <span>{{ booster.profile.available_time or '时间待补充' }}</span>
+                            <a class="button-link secondary" href="{{ url_for('merchant_talents', edit=booster.username) }}">编辑资料</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">店铺里还没有陪玩师，先创建第一位吧。</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

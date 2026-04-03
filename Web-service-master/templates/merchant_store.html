@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}店铺资料 | GameBuddy{% endblock %}
+
+{% block page_sidebar %}
+<div class="sidebar-block">
+    <div class="sidebar-group">
+        <div class="sidebar-title">商家后台</div>
+        <a class="sidebar-link" href="{{ url_for('merchant_home') }}">经营总览</a>
+        <a class="sidebar-link is-active" href="{{ url_for('merchant_store') }}">店铺资料</a>
+        <a class="sidebar-link" href="{{ url_for('merchant_talents') }}">店内陪玩师</a>
+        {% if store %}
+            <a class="sidebar-link" href="{{ url_for('store_detail', store_slug=store.slug) }}">公开店铺页</a>
+        {% endif %}
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-title">建议完善</div>
+        <div class="list">
+            <div class="list-item">
+                <strong>店铺封面</strong>
+                <p>封面图会直接影响首页和店铺页的第一印象。</p>
+            </div>
+            <div class="list-item">
+                <strong>服务标签</strong>
+                <p>把主打游戏、风格和客服说明写清楚，能明显提升下单效率。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="split">
+    <section class="surface">
+        <div class="section-title">
+            <h2>{{ '编辑店铺' if store else '创建店铺' }}</h2>
+            <span class="muted">店铺资料会同步展示到首页、匹配大厅和公开店铺页</span>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            <div class="form-grid two">
+                <div>
+                    <label for="name">店铺名称</label>
+                    <input id="name" name="name" value="{{ store.name if store else '' }}" placeholder="例如：雾岛开黑社" required>
+                </div>
+                <div>
+                    <label for="slug">店铺短链接</label>
+                    <input id="slug" name="slug" value="{{ store.slug if store else '' }}" placeholder="例如：mist-island">
+                </div>
+            </div>
+            <div>
+                <label for="tagline">店铺标语</label>
+                <input id="tagline" name="tagline" value="{{ store.tagline if store else '' }}" placeholder="例如：甜妹语音 / 双排氛围 / 夜间上分专线">
+            </div>
+            <div>
+                <label for="description">店铺简介</label>
+                <textarea id="description" name="description" rows="5" placeholder="介绍你的店铺风格、服务特点、适合什么类型的玩家">{{ store.description if store else '' }}</textarea>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="games">主打游戏</label>
+                    <input id="games" name="games" value="{{ store.games_text if store else '' }}" placeholder="英雄联盟, 王者荣耀, 无畏契约">
+                </div>
+                <div>
+                    <label for="city">接单地区 / 城市</label>
+                    <input id="city" name="city" value="{{ store.city if store else '' }}" placeholder="例如：线上接单 / 上海 / 广州">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="min_price">起步价格</label>
+                    <input id="min_price" name="min_price" value="{{ store.min_price if store else '' }}" placeholder="例如：58">
+                </div>
+                <div>
+                    <label for="badge">店铺标识</label>
+                    <input id="badge" name="badge" value="{{ store.badge if store else '' }}" placeholder="例如：品牌店 / 人气店 / 精品馆">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="theme">主视觉风格</label>
+                    <select id="theme" name="theme">
+                        {% for theme_value, theme_label in theme_options %}
+                            <option value="{{ theme_value }}" {% if store and store.theme == theme_value %}selected{% endif %}>{{ theme_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="contact_note">客服说明</label>
+                    <input id="contact_note" name="contact_note" value="{{ store.contact_note if store else '' }}" placeholder="例如：在线客服 / 深夜接单 / 急单可私聊">
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="logo">店铺 Logo</label>
+                    <input id="logo" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.gif">
+                </div>
+                <div>
+                    <label for="cover">店铺封面</label>
+                    <input id="cover" type="file" name="cover" accept=".png,.jpg,.jpeg,.webp,.gif">
+                </div>
+            </div>
+            <button type="submit">{{ '保存修改' if store else '创建店铺' }}</button>
+        </form>
+    </section>
+
+    <section class="surface">
+        <div class="section-title">
+            <h2>当前预览</h2>
+            <span class="muted">上传后会即时展示到前台店铺卡片和公开页</span>
+        </div>
+        {% if store %}
+            <article class="market-card">
+                <div class="market-cover theme-{{ store.theme }}" {% if store.cover_url %}style="background-image: linear-gradient(180deg, rgba(12, 14, 18, 0.12), rgba(12, 14, 18, 0.78)), url('{{ store.cover_url }}'); background-size: cover; background-position: center;"{% endif %}>
+                    <div class="market-cover-content">
+                        <div class="eyebrow" style="background: rgba(18,20,24,0.18); color: #fff;">{{ store.hero_text }}</div>
+                    </div>
+                    <div class="market-cover-badge">{{ store.badge }}</div>
+                </div>
+                <div class="market-body">
+                    <div class="avatar-row">
+                        {% if store.logo_url %}
+                            <img class="avatar-photo square" src="{{ store.logo_url }}" alt="{{ store.name }}">
+                        {% else %}
+                            <div class="avatar-badge">{{ store.logo_text }}</div>
+                        {% endif %}
+                        <div>
+                            <h3>{{ store.name }}</h3>
+                            <p>{{ store.games_text or '多游戏接单' }}</p>
+                        </div>
+                    </div>
+                    <div class="market-meta">
+                        <span class="chip is-active">评分 {{ store.avg_rating or '4.9' }}</span>
+                        <span class="chip">{{ store.booster_count }} 位陪玩师</span>
+                        <span class="chip">{{ store.price_text }}</span>
+                    </div>
+                    <p>{{ store.description or '完善店铺介绍后，这里会展示更完整的品牌故事和服务特点。' }}</p>
+                    <div class="market-foot">
+                        <span>{{ store.contact_note or '在线客服 / 快速派单' }}</span>
+                        <a class="button-link secondary" href="{{ url_for('store_detail', store_slug=store.slug) }}">查看公开页</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-state">创建店铺后，这里会出现实时预览卡片。</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

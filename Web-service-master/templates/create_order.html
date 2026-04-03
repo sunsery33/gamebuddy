@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}创建订单 | GameBuddy{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Create Order</span>
+        <h1>向 {{ booster }} 发起结构化预约</h1>
+        <p>填写服务类型、目标段位、期望时长和具体需求后，订单会进入待接单流程。</p>
+        <div class="kpi-row">
+            <span class="kpi-pill">服务游戏：{{ profile.games or '待补充' }}</span>
+            <span class="kpi-pill">段位：{{ profile.rank or '待补充' }}</span>
+            <span class="kpi-pill">价格：¥{{ profile.price or '--' }}</span>
+        </div>
+    </div>
+</section>
+
+<div class="split" style="margin-top: 18px;">
+    <section class="surface">
+        <div class="section-title">
+            <h2>打手信息</h2>
+        </div>
+        <div class="list">
+            <article class="list-item"><strong>可服务时间</strong><p>{{ profile.available_time or '暂未填写' }}</p></article>
+            <article class="list-item"><strong>服务风格</strong><p>{{ profile.play_style or '暂未填写' }}</p></article>
+            <article class="list-item"><strong>个人介绍</strong><p>{{ profile.intro or '暂未填写' }}</p></article>
+        </div>
+    </section>
+
+    <section class="surface">
+        <div class="section-title">
+            <h2>订单详情</h2>
+        </div>
+        <form method="post" class="form-grid">
+            <div class="form-grid two">
+                <div>
+                    <label for="service_type">服务类型</label>
+                    <select id="service_type" name="service_type" required>
+                        <option value="">请选择服务类型</option>
+                        {% for option in service_type_options %}
+                            <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="game">服务游戏</label>
+                    <input id="game" name="game" value="{{ profile.games }}" placeholder="例如：英雄联盟" required>
+                </div>
+            </div>
+            <div class="form-grid two">
+                <div>
+                    <label for="target_rank">目标段位</label>
+                    <input id="target_rank" name="target_rank" placeholder="例如：钻石晋级赛">
+                </div>
+                <div>
+                    <label for="duration">预估时长</label>
+                    <input id="duration" name="duration" placeholder="例如：2 小时 / 3 局">
+                </div>
+            </div>
+            <div>
+                <label for="preferred_time">期望服务时间</label>
+                <input id="preferred_time" name="preferred_time" placeholder="例如：今晚 20:00 - 22:00">
+            </div>
+            <div>
+                <label for="detail">需求描述</label>
+                <textarea id="detail" name="detail" placeholder="描述你的具体需求、目标和注意事项" required></textarea>
+            </div>
+            <div>
+                <label>订单价格</label>
+                <input value="¥{{ profile.price or '--' }}" readonly>
+            </div>
+            <div class="button-row">
+                <button type="submit">提交并进入支付</button>
+                <a class="button-link secondary" href="{{ url_for('boosters_list') }}">返回列表</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

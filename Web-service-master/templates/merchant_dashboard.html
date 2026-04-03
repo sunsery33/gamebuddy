@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}商家后台 | GameBuddy{% endblock %}
+
+{% block page_sidebar %}
+<div class="sidebar-block">
+    <div class="sidebar-group">
+        <div class="sidebar-title">商家后台</div>
+        <a class="sidebar-link is-active" href="{{ url_for('merchant_home') }}">经营总览</a>
+        <a class="sidebar-link" href="{{ url_for('merchant_store') }}">店铺资料</a>
+        <a class="sidebar-link" href="{{ url_for('merchant_talents') }}">店内陪玩师</a>
+        {% if store %}
+            <a class="sidebar-link" href="{{ url_for('store_detail', store_slug=store.slug) }}">公开店铺页</a>
+        {% endif %}
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-title">经营提示</div>
+        <div class="list">
+            <div class="list-item">
+                <strong>先完善店铺品牌</strong>
+                <p>店名、封面、服务标签和客服说明会直接影响转化率。</p>
+            </div>
+            <div class="list-item">
+                <strong>保持陪玩师活跃</strong>
+                <p>在线时段、响应速度和风格标签越清晰，越容易被快速下单。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+{% if not store %}
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Merchant Onboarding</span>
+            <h1>先把店铺门面搭起来</h1>
+            <p>你的商家账号已经创建成功。下一步先完善店铺资料，再创建店内陪玩师账号，前台才会开始展示你的阵容和品牌氛围。</p>
+            <div class="cta-row">
+                <a class="button-link" href="{{ url_for('merchant_store') }}">立即创建店铺</a>
+                <a class="button-link secondary" href="{{ url_for('boosters_list') }}">先看看前台效果</a>
+            </div>
+        </div>
+    </section>
+{% else %}
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Store Live</span>
+            <h1>{{ store.name }}</h1>
+            <p>{{ store.tagline or store.description or '店铺已上线，继续完善阵容和服务标签，吸引更多玩家下单。' }}</p>
+            <div class="pill-row">
+                <span class="kpi-pill">{{ store.games_text or '多游戏接单' }}</span>
+                <span class="kpi-pill">{{ store.price_text }}</span>
+                <span class="kpi-pill">{{ store.contact_note or '在线客服 / 快速派单' }}</span>
+            </div>
+            <div class="cta-row">
+                <a class="button-link" href="{{ url_for('merchant_store') }}">编辑店铺资料</a>
+                <a class="button-link secondary" href="{{ url_for('merchant_talents') }}">管理店内陪玩师</a>
+                <a class="button-link secondary" href="{{ url_for('store_detail', store_slug=store.slug) }}">查看公开店铺页</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="stats-row">
+        <section class="stat-card">
+            <span class="stat-label">店内陪玩师</span>
+            <div class="stat-value">{{ stats.booster_count }}</div>
+            <p>保持排班清晰与资料完整，匹配效率会明显更高。</p>
+        </section>
+        <section class="stat-card">
+            <span class="stat-label">累计订单</span>
+            <div class="stat-value">{{ stats.orders_count }}</div>
+            <p>店内所有陪玩师的订单都会汇总到这里统一查看。</p>
+        </section>
+        <section class="stat-card">
+            <span class="stat-label">已完成</span>
+            <div class="stat-value">{{ stats.completed_orders }}</div>
+            <p>已完结订单越多，店铺前台信任感越强。</p>
+        </section>
+        <section class="stat-card">
+            <span class="stat-label">店铺均分</span>
+            <div class="stat-value">{{ stats.avg_rating or '新店' }}</div>
+            <p>评价、投诉和售后表现都会影响店铺口碑。</p>
+        </section>
+    </div>
+
+    <div class="split">
+        <section class="surface">
+            <div class="section-title">
+                <h2>店铺概览</h2>
+                <span class="muted">公开页上会展示的关键信息</span>
+            </div>
+            <div class="list">
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <div>
+                            <strong>{{ store.name }}</strong>
+                            <p>{{ store.games_text or '多游戏接单' }}</p>
+                        </div>
+                        <span class="badge badge-soft-warning">{{ store.badge }}</span>
+                    </div>
+                    <p>{{ store.description or '完善店铺简介后，这里会显示更完整的品牌介绍。' }}</p>
+                </div>
+                <div class="list-item">
+                    <strong>经营数据</strong>
+                    <div class="market-meta">
+                        <span class="chip is-active">评分 {{ store.avg_rating or '4.9' }}</span>
+                        <span class="chip">陪玩师 {{ store.booster_count }}</span>
+                        <span class="chip">完成 {{ store.completed_orders }} 单</span>
+                        <span class="chip">GMV ¥{{ '%.0f'|format(stats.gmv) if stats.gmv else '0' }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface">
+            <div class="section-title">
+                <h2>最新通知</h2>
+                <span class="muted">订单、投诉和店铺动态会汇总到这里</span>
+            </div>
+            {% if notifications %}
+                <div class="list">
+                    {% for item in notifications %}
+                        <div class="list-item">
+                            <strong>{{ item.message }}</strong>
+                            <p>{{ item.timestamp }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">当前还没有新的店铺通知。</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="surface">
+        <div class="section-title">
+            <h2>店内陪玩师</h2>
+            <a class="button-link secondary" href="{{ url_for('merchant_talents') }}">新增或编辑</a>
+        </div>
+        {% if boosters %}
+            <div class="market-grid">
+                {% for booster in boosters %}
+                    <article class="market-card">
+                        <div class="market-cover theme-{{ booster.profile.cover_theme }}" {% if booster.profile.cover_url %}style="background-image: linear-gradient(180deg, rgba(12, 14, 18, 0.12), rgba(12, 14, 18, 0.78)), url('{{ booster.profile.cover_url }}'); background-size: cover; background-position: center;"{% endif %}>
+                            <div class="market-cover-content">
+                                <div class="eyebrow" style="background: rgba(18,20,24,0.18); color: #fff;">{{ booster.profile.status_text or '可接单' }}</div>
+                            </div>
+                            <div class="market-cover-badge">{{ booster.profile.badge or '签约陪玩师' }}</div>
+                        </div>
+                        <div class="market-body">
+                            <div class="avatar-row">
+                                {% if booster.profile.avatar_url %}
+                                    <img class="avatar-photo" src="{{ booster.profile.avatar_url }}" alt="{{ booster.username }}">
+                                {% else %}
+                                    <div class="avatar-badge">{{ booster.avatar_text }}</div>
+                                {% endif %}
+                                <div>
+                                    <h3>{{ booster.username }}</h3>
+                                    <p>{{ booster.profile.rank or '段位待补充' }}</p>
+                                </div>
+                            </div>
+                            <div class="market-meta">
+                                <span class="chip is-active">评分 {{ booster.stats.avg_rating or '新' }}</span>
+                                <span class="chip">完成 {{ booster.stats.completed_orders }} 单</span>
+                                <span class="chip">¥{{ booster.profile.price or '--' }}</span>
+                            </div>
+                            <p>{{ booster.profile.play_style or booster.profile.intro or '完善风格介绍后会更容易匹配到合适用户。' }}</p>
+                            <div class="market-foot">
+                                <span>{{ booster.profile.response_time or '响应速度待补充' }}</span>
+                                <a class="button-link secondary" href="{{ url_for('merchant_talents', edit=booster.username) }}">编辑资料</a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">店里还没有陪玩师。去创建第一位签约陪玩师吧。</div>
+        {% endif %}
+    </section>
+
+    <section class="surface">
+        <div class="section-title">
+            <h2>最近订单</h2>
+            <span class="muted">商家可以在这里快速了解店内履约状态</span>
+        </div>
+        {% if orders %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>玩家</th>
+                            <th>陪玩师</th>
+                            <th>游戏</th>
+                            <th>状态</th>
+                            <th>金额</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.player }}</td>
+                                <td>{{ order.booster }}</td>
+                                <td>{{ order.game or '未填写' }}</td>
+                                <td><span class="badge {{ order_status_class(order.status) }}">{{ order.status }}</span></td>
+                                <td>¥{{ order.price or '--' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">店铺还没有订单，先完善阵容和公开页，前台曝光会更完整。</div>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

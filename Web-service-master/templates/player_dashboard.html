@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}玩家面板 | GameBuddy{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Player Console</span>
+        <h1>下单、跟单、评价、申诉都在一个面板里完成</h1>
+        <p>这里会汇总你的最近订单、推荐陪玩师和平台通知，方便继续下单或跟进进度。</p>
+        <div class="cta-row">
+            <a class="button-link" href="{{ url_for('boosters_list') }}">继续找陪玩师</a>
+            <a class="button-link secondary" href="{{ url_for('player_orders') }}">查看全部订单</a>
+        </div>
+    </div>
+</section>
+
+<div class="grid three" style="margin-top: 18px;">
+    <section class="surface stat-card"><span class="stat-label">总订单</span><div class="stat-value">{{ stats.total_orders }}</div><p>所有历史预约与服务记录。</p></section>
+    <section class="surface stat-card"><span class="stat-label">进行中</span><div class="stat-value">{{ stats.pending_orders }}</div><p>待接单、已接单、待确认完成。</p></section>
+    <section class="surface stat-card"><span class="stat-label">投诉处理中</span><div class="stat-value">{{ stats.complaint_orders }}</div><p>后台仍在处理的争议订单。</p></section>
+</div>
+
+<div class="split" style="margin-top: 18px;">
+    <section class="surface">
+        <div class="section-title">
+            <h2>为你推荐</h2>
+            <a class="muted" href="{{ url_for('boosters_list') }}">查看全部</a>
+        </div>
+        <div class="list">
+            {% for booster in recommended_boosters %}
+                <article class="list-item">
+                    <div class="list-item-header">
+                        <div>
+                            <h3>{{ booster.username }}</h3>
+                            <p>{{ booster.profile.games or '待补充' }}</p>
+                        </div>
+                        <span class="badge badge-soft-success">评分 {{ booster.stats.avg_rating or '新' }}</span>
+                    </div>
+                    <p>{{ booster.profile.play_style or booster.profile.intro or '这位陪玩师已经准备接单。' }}</p>
+                    <div class="pill-row">
+                        <span class="badge badge-soft-primary">{{ booster.profile.rank or '段位待补充' }}</span>
+                        <span class="badge badge-soft-warning">¥{{ booster.profile.price or '--' }}</span>
+                        <span class="badge badge-soft-info">完成 {{ booster.stats.completed_orders }} 单</span>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">暂时还没有推荐陪玩师，等更多资料完善后就会出现匹配结果。</div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="surface">
+        <div class="section-title">
+            <h2>最新通知</h2>
+        </div>
+        <div class="list">
+            {% for notif in notifications %}
+                <article class="list-item">
+                    <div class="list-item-header">
+                        <strong>{{ notif.sender }}</strong>
+                        <span class="muted">{{ notif.timestamp }}</span>
+                    </div>
+                    <p>{{ notif.message }}</p>
+                </article>
+            {% else %}
+                <div class="empty-state">还没有新的通知。</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="surface" style="margin-top: 18px;">
+    <div class="section-title">
+        <h2>最近订单</h2>
+        <a class="muted" href="{{ url_for('player_orders') }}">进入订单中心</a>
+    </div>
+    {% if orders %}
+        <div class="list">
+            {% for order in orders %}
+                <article class="list-item">
+                    <div class="list-item-header">
+                        <div>
+                            <h3>#{{ order.id }} · {{ order.service_type or '标准服务' }}</h3>
+                            <p>{{ order.game }} / {{ order.booster }}</p>
+                        </div>
+                        <div class="pill-row">
+                            <span class="badge {{ order_status_class(order.status) }}">{{ order.status }}</span>
+                            <span class="badge {{ payment_status_class(order.payment_status) }}">{{ order.payment_status }}</span>
+                        </div>
+                    </div>
+                    <p>{{ order.detail }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">你还没有订单，去“匹配大厅”创建第一笔预约吧。</div>
+    {% endif %}
+</section>
+{% endblock %}

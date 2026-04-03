@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}{{ store.name }} | GameBuddy{% endblock %}
+
+{% block page_sidebar %}
+<div class="sidebar-block">
+    <div class="sidebar-group">
+        <div class="sidebar-title">店铺导航</div>
+        <a class="sidebar-link" href="{{ url_for('home') }}">返回发现页</a>
+        <a class="sidebar-link" href="{{ url_for('boosters_list') }}">陪玩匹配大厅</a>
+        <a class="sidebar-link is-active" href="{{ url_for('store_detail', store_slug=store.slug) }}">{{ store.name }}</a>
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-title">主打服务</div>
+        {% for game in store.games %}
+            <span class="sidebar-chip">{{ game }}</span>
+        {% endfor %}
+    </div>
+    <div class="sidebar-group">
+        <div class="sidebar-title">店铺信息</div>
+        <div class="list">
+            <div class="list-item">
+                <strong>{{ store.owner_display_name }}</strong>
+                <p>主理人 / 店铺运营</p>
+            </div>
+            <div class="list-item">
+                <strong>{{ store.contact_note or '在线客服 / 快速派单' }}</strong>
+                <p>{{ store.city or '线上接单' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="hero" {% if store.cover_url %}style="background-image: linear-gradient(135deg, rgba(10, 12, 16, 0.25), rgba(10, 12, 16, 0.88)), url('{{ store.cover_url }}'); background-size: cover; background-position: center;"{% endif %}>
+    <div class="hero-copy">
+        <span class="eyebrow">{{ store.badge }}</span>
+        <h1>{{ store.name }}</h1>
+        <p>{{ store.description or store.tagline or '提供多风格陪玩、技术陪练和稳定排班服务。' }}</p>
+        <div class="pill-row">
+            <span class="kpi-pill">评分 {{ store.avg_rating or '4.9' }}</span>
+            <span class="kpi-pill">{{ store.booster_count }} 位陪玩师</span>
+            <span class="kpi-pill">完成 {{ store.completed_orders }} 单</span>
+            <span class="kpi-pill">{{ store.price_text }}</span>
+        </div>
+        <div class="cta-row">
+            <a class="button-link" href="{{ url_for('boosters_list') }}">继续筛选陪玩师</a>
+            {% if session.get('role') == 'merchant' and session.get('username') == store.owner_username %}
+                <a class="button-link secondary" href="{{ url_for('merchant_home') }}">返回商家后台</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="stats-row">
+    <section class="stat-card">
+        <span class="stat-label">主打游戏</span>
+        <div class="stat-value">{{ store.games|length }}</div>
+        <p>{{ store.games_text or '多游戏接单' }}</p>
+    </section>
+    <section class="stat-card">
+        <span class="stat-label">活跃陪玩师</span>
+        <div class="stat-value">{{ store.booster_count }}</div>
+        <p>支持店铺统一管理、品牌展示和排班运营。</p>
+    </section>
+    <section class="stat-card">
+        <span class="stat-label">累计完成</span>
+        <div class="stat-value">{{ store.completed_orders }}</div>
+        <p>成交越稳定，公开页的信任感就越强。</p>
+    </section>
+    <section class="stat-card">
+        <span class="stat-label">起步价格</span>
+        <div class="stat-value">{{ store.min_price_value|int if store.min_price_value else '--' }}</div>
+        <p>价格会随着不同陪玩师和服务时段有所变化。</p>
+    </section>
+</div>
+
+<section class="surface">
+    <div class="section-title">
+        <h2>店内陪玩师</h2>
+        <span class="muted">可以直接从店铺阵容里挑选合适的人下单</span>
+    </div>
+    {% if boosters %}
+        <div class="market-grid">
+            {% for booster in boosters %}
+                <article class="market-card">
+                    <div class="market-cover theme-{{ booster.profile.cover_theme }}" {% if booster.profile.cover_url %}style="background-image: linear-gradient(180deg, rgba(12, 14, 18, 0.12), rgba(12, 14, 18, 0.78)), url('{{ booster.profile.cover_url }}'); background-size: cover; background-position: center;"{% endif %}>
+                        <div class="market-cover-content">
+                            <div class="eyebrow" style="background: rgba(18,20,24,0.18); color: #fff;">{{ booster.profile.status_text or '可接单' }}</div>
+                        </div>
+                        <div class="market-cover-badge">{{ booster.profile.badge or '签约陪玩师' }}</div>
+                    </div>
+                    <div class="market-body">
+                        <div class="avatar-row">
+                            {% if booster.profile.avatar_url %}
+                                <img class="avatar-photo" src="{{ booster.profile.avatar_url }}" alt="{{ booster.username }}">
+                            {% else %}
+                                <div class="avatar-badge">{{ booster.avatar_text }}</div>
+                            {% endif %}
+                            <div>
+                                <h3>{{ booster.username }}</h3>
+                                <p>{{ booster.profile.rank or '段位待补充' }}</p>
+                            </div>
+                        </div>
+                        <div class="market-meta">
+                            <span class="chip is-active">评分 {{ booster.stats.avg_rating or '新' }}</span>
+                            <span class="chip">完成 {{ booster.stats.completed_orders }} 单</span>
+                            <span class="chip">¥{{ booster.profile.price or '--' }}</span>
+                        </div>
+                        <p>{{ booster.profile.play_style or booster.profile.intro or '陪玩风格待补充。' }}</p>
+                        <div class="market-meta">
+                            {% for tag in booster.profile.persona_tags[:4] %}
+                                <span class="chip">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="market-foot">
+                            <span>{{ booster.profile.available_time or '在线时段待补充' }}</span>
+                            {% if session.get('role') == 'player' %}
+                                <a class="button-link" href="{{ url_for('create_order', booster=booster.username) }}">预约他</a>
+                            {% elif not session.get('username') %}
+                                <a class="button-link secondary" href="{{ url_for('login') }}">登录后预约</a>
+                            {% else %}
+                                <span class="muted">切换为玩家账号可直接下单</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">这家店正在扩充阵容，暂时还没有公开可约的陪玩师。</div>
+    {% endif %}
+</section>
+
+<section class="surface">
+    <div class="section-title">
+        <h2>你也许还会喜欢</h2>
+        <span class="muted">来自平台的其他高评分陪玩师</span>
+    </div>
+    {% if recommended_boosters %}
+        <div class="market-grid">
+            {% for booster in recommended_boosters %}
+                <article class="market-card">
+                    <div class="market-cover theme-{{ booster.profile.cover_theme }}" {% if booster.profile.cover_url %}style="background-image: linear-gradient(180deg, rgba(12, 14, 18, 0.12), rgba(12, 14, 18, 0.78)), url('{{ booster.profile.cover_url }}'); background-size: cover; background-position: center;"{% endif %}>
+                        <div class="market-cover-content">
+                            <div class="eyebrow" style="background: rgba(18,20,24,0.18); color: #fff;">{{ booster.profile.status_text or '可预约' }}</div>
+                        </div>
+                    </div>
+                    <div class="market-body">
+                        <div class="avatar-row">
+                            {% if booster.profile.avatar_url %}
+                                <img class="avatar-photo" src="{{ booster.profile.avatar_url }}" alt="{{ booster.username }}">
+                            {% else %}
+                                <div class="avatar-badge">{{ booster.avatar_text }}</div>
+                            {% endif %}
+                            <div>
+                                <h3>{{ booster.username }}</h3>
+                                <p>{{ booster.profile.store_name or '独立陪玩师' }}</p>
+                            </div>
+                        </div>
+                        <div class="market-meta">
+                            <span class="chip is-active">评分 {{ booster.stats.avg_rating or '新' }}</span>
+                            <span class="chip">¥{{ booster.profile.price or '--' }}</span>
+                        </div>
+                        <p>{{ booster.profile.play_style or booster.profile.intro or '高评分陪玩师。' }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">暂时还没有更多推荐。</div>
+    {% endif %}
+</section>
+{% endblock %}

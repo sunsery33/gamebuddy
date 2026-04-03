@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}账号管理 | GameBuddy{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">User Governance</span>
+        <h1>封禁、解封、重置密码与删除账号都集中在这里</h1>
+        <p>在这里处理封禁、解封、密码重置和账号治理，保持平台秩序与服务质量。</p>
+    </div>
+</section>
+
+<section class="surface" style="margin-top: 18px;">
+    <div class="section-title">
+        <h2>平台账号</h2>
+    </div>
+    {% if users %}
+        <div class="list">
+            {% for user in users %}
+                <article class="list-item">
+                    <div class="list-item-header">
+                        <div>
+                            <h3>{{ user.username }}</h3>
+                            <p>{{ user.role }}</p>
+                        </div>
+                        {% if user.role != 'admin' %}
+                            <span class="badge {{ 'badge-soft-danger' if user.banned else 'badge-soft-success' }}">{{ '已封禁' if user.banned else '正常' }}</span>
+                        {% else %}
+                            <span class="badge badge-soft-info">管理员</span>
+                        {% endif %}
+                    </div>
+
+                    {% if user.role != 'admin' %}
+                        <div class="button-row">
+                            <form method="post">
+                                <input type="hidden" name="username" value="{{ user.username }}">
+                                {% if user.banned %}
+                                    <button type="submit" name="action" value="unban" class="success">解封账号</button>
+                                {% else %}
+                                    <button type="submit" name="action" value="ban" class="danger">封禁账号</button>
+                                {% endif %}
+                            </form>
+                            <form method="post" class="button-row">
+                                <input type="hidden" name="username" value="{{ user.username }}">
+                                <input type="text" name="new_password" placeholder="输入新密码">
+                                <button type="submit" name="action" value="reset_password" class="warning">重置密码</button>
+                            </form>
+                            <form method="post" onsubmit="return confirm('确定删除账号 {{ user.username }} 吗？');">
+                                <input type="hidden" name="username" value="{{ user.username }}">
+                                <button type="submit" name="action" value="delete" class="secondary">删除账号</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">暂无账号数据。</div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}与 {{ partner }} 聊天 | GameBuddy{% endblock %}
+
+{% block page_sidebar %}
+<div class="sidebar-block">
+    <div class="sidebar-group">
+        <div class="sidebar-title">会话列表</div>
+        {% for item in chats %}
+            <a class="sidebar-link {% if item.partner == partner %}is-active{% endif %}" href="{{ url_for('chat', partner=item.partner) }}">
+                <span>{{ item.partner }}</span>
+                {% if item.partner == partner %}<span class="sidebar-badge">当前</span>{% endif %}
+            </a>
+        {% else %}
+            <span class="sidebar-chip">暂无会话</span>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="surface">
+    <div class="section-title">
+        <h2>与 {{ partner }} 的聊天</h2>
+        <span class="muted">站内消息用于沟通游戏 ID、时间和需求细节</span>
+    </div>
+    <div class="chat-box">
+        {% for msg in messages %}
+            <article class="message {% if msg.sender == session.get('username') %}me{% endif %}">
+                <strong>{{ msg.sender }}</strong>
+                <p style="margin-top: 6px;">{{ msg.message }}</p>
+                <span class="message-meta">{{ msg.timestamp }}</span>
+            </article>
+        {% else %}
+            <div class="empty-state">还没有聊天记录，现在就发一句开始沟通吧。</div>
+        {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('send_message') }}" class="form-grid" style="margin-top: 16px;">
+        <input type="hidden" name="receiver" value="{{ partner }}">
+        <div>
+            <label for="message">发送消息</label>
+            <textarea id="message" name="message" placeholder="例如：我晚上 9 点上线，区服是艾欧尼亚，想主打双排上分" required></textarea>
+        </div>
+        <div class="button-row">
+            <button type="submit">发送</button>
+            {% if session.get('role') == 'player' %}
+                <a class="button-link secondary" href="{{ url_for('player_chats') }}">返回会话列表</a>
+            {% else %}
+                <a class="button-link secondary" href="{{ url_for('booster_chats') }}">返回会话列表</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="surface">
+    <div class="section-title">
+        <h2>最近通知</h2>
+    </div>
+    <div class="list">
+        {% for notif in notifications %}
+            <article class="list-item">
+                <div class="list-item-header">
+                    <strong>{{ notif.sender }}</strong>
+                    <span class="muted">{{ notif.timestamp }}</span>
+                </div>
+                <p>{{ notif.message }}</p>
+            </article>
+        {% else %}
+            <div class="empty-state">还没有新的系统通知。</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
